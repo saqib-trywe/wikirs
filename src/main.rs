@@ -45,7 +45,40 @@ fn open_wiki(flag: Option<&str>, discovery: Discovery, verbose: bool) -> Result<
     Wiki::open(root)
 }
 
+/// Whether nothing says which Wiki to use (wiki-selection.md).
+#[cfg(feature = "gui")]
+fn no_wiki(flag: Option<&str>) -> bool {
+    let env = std::env::var("WIKIRS_WIKI").ok();
+    std::env::current_dir().is_ok_and(|cwd| {
+        resolve_root(flag, env.as_deref(), &cwd, Discovery::Cli, &config_base()).is_err()
+    })
+}
+
+/// Started from a Mac app bundle (`wikirs.app/Contents/MacOS/wikirs`) with no
+/// arguments, as Finder and the Dock do: that means the GUI, not `--help`.
+#[cfg(all(target_os = "macos", feature = "gui"))]
+fn launched_as_app() -> bool {
+    std::env::args_os().len() == 1
+        && std::env::current_exe().is_ok_and(|exe| {
+            exe.parent()
+                .is_some_and(|dir| dir.ends_with("Contents/MacOS"))
+        })
+}
+
 fn main() -> ExitCode {
+    #[cfg(all(target_os = "macos", feature = "gui"))]
+    if launched_as_app() {
+        // The cwd means nothing here, so never walk up from it.
+        let default = resolve_root(
+            None,
+            None,
+            std::path::Path::new("/"),
+            Discovery::Mcp,
+            &config_base(),
+        );
+        wikirs_gui::run_app(default.ok(), true);
+        return ExitCode::SUCCESS;
+    }
     let invocation = wikirs_cli::parse(&not_built());
     let (flag, json) = (invocation.wiki.as_deref(), invocation.json);
     let verbose = invocation.verbose;
@@ -85,6 +118,12 @@ fn main() -> ExitCode {
             Ok(wiki) => run_serve(&wiki, &args),
         },
         Top::Gui { page } => match open_wiki(flag, Discovery::Cli, verbose) {
+            // Not in a Wiki and none named: the last session, or the welcome window.
+            #[cfg(feature = "gui")]
+            Err(_) if page.is_none() && no_wiki(flag) => {
+                wikirs_gui::run_app(None, false);
+                ExitCode::SUCCESS
+            }
             Err(err) => print_error(&err, json),
             Ok(wiki) => run_gui(wiki, page),
         },

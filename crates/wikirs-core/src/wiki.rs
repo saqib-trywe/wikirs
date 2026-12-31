@@ -230,7 +230,8 @@ fn cache_base() -> PathBuf {
 
 /// `<state dir>/wikirs` (`~/.local/state`, or Application Support on macOS),
 /// or `WIKIRS_STATE_DIR` (tests and CI).
-fn state_base() -> PathBuf {
+#[must_use]
+pub fn state_base() -> PathBuf {
     std::env::var_os("WIKIRS_STATE_DIR")
         .map(PathBuf::from)
         .or_else(|| {

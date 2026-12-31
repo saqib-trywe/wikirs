@@ -62,9 +62,9 @@ Settings that belong to one machine's use of one Wiki: `[serve]` ([http-security
 ## GUI
 
 - On launch, the windows from the last session reopen.
-- With no previous session: a welcome window with recent Wikis, **Open Folder…** and **New Wiki…** (a folder picker and then `init`).
-- `wikirs gui --wiki …`, or `wikirs gui` run inside a Wiki, opens that Wiki directly.
-- "Open Wiki in New Window" is a menu item.
+- With no previous session: `default_wiki` if set, else a welcome window with recent Wikis, **Open Folder…** and **New Wiki…** (names a new folder and runs `init` in it).
+- `wikirs gui` opens the Wiki it resolves to (the order above) directly, and that window isn't part of the session. If nothing resolves, it launches as the app does.
+- File → Open Folder…, New Wiki… and Open Recent open another window. A Wiki that's already open has its window brought forward.
 
 ## TUI
 
