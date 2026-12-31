@@ -30,7 +30,7 @@ scripts/install.sh
 
 This builds a release binary and installs it as `~/.local/bin/wikirs`. It also creates the config folder `~/.config/wikirs/` (or `$XDG_CONFIG_HOME/wikirs`) with a commented starter `config.toml`, which a later run never overwrites. Options:
 - `--bin-dir DIR` installs the binary somewhere else.
-- `--app` (macOS) also installs `wikirs.app` in `/Applications`, so the GUI opens from Finder, Spotlight or the Dock. `--app-dir DIR` puts it somewhere else, such as `~/Applications`. The app is signed only for the Mac that built it.
+- `--app` (macOS) also installs `wikirs.app` in `~/Applications`, so the GUI opens from Finder, Spotlight or the Dock. `--app-dir DIR` puts it somewhere else, such as `/Applications`. The app is signed only for the Mac that built it.
 - `--headless` builds a CLI-only binary: no MCP, HTTP, TUI, GUI or tokio.
 - `--uninstall` removes the binary and leaves the config. Add `--app` to remove `wikirs.app` too.
 

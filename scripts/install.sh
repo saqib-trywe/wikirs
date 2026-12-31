@@ -4,8 +4,8 @@
 #   scripts/install.sh               # binary in ~/.local/bin, config in ~/.config/wikirs
 #   scripts/install.sh --bin-dir DIR # install the binary somewhere else
 #   scripts/install.sh --headless    # CLI only: no MCP, HTTP, TUI or GUI (and no tokio)
-#   scripts/install.sh --app         # macOS: also install wikirs.app in /Applications
-#   scripts/install.sh --app-dir DIR # the same, somewhere else (e.g. ~/Applications)
+#   scripts/install.sh --app         # macOS: also install wikirs.app in ~/Applications
+#   scripts/install.sh --app-dir DIR # the same, somewhere else (e.g. /Applications)
 #   scripts/install.sh --uninstall   # remove the binary (config is left alone);
 #                                    # with --app or --app-dir, wikirs.app too
 #
@@ -17,7 +17,7 @@ set -eu
 bin_dir="${HOME}/.local/bin"
 features=""
 app=false
-app_dir="/Applications"
+app_dir="${HOME}/Applications"
 uninstall=false
 
 usage() {
