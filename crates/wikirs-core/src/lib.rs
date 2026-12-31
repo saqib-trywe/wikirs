@@ -23,7 +23,7 @@ mod wiki;
 
 pub use error::{ChangedFile, Error, ErrorKind, Result};
 pub use registry::{Kind, OpInfo, Operation, catalogue, find, run_enveloped};
-pub use wiki::{Discovery, PagePath, Wiki, config_base, resolve_root};
+pub use wiki::{Discovery, PagePath, Wiki, config_base, resolve_root, state_base};
 
 #[cfg(feature = "clap")]
 pub use ops::Command;

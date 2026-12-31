@@ -36,7 +36,7 @@ use crate::{
     page::PageRenderer,
 };
 
-actions!(wikirs, [Save, ToggleSource]);
+actions!(wikirs, [Save, ToggleSource, OpenSettings]);
 
 /// How often watch events are taken in.
 const POLL: Duration = Duration::from_millis(250);
@@ -735,6 +735,7 @@ impl Render for Workbench {
                     this.close_overlay(window, cx);
                 }),
             )
+            .on_action(cx.listener(|this, _: &OpenSettings, _, cx| this.open_settings(cx)))
             .on_action(cx.listener(|this, _: &ToggleSource, _, cx| {
                 this.source = !this.source;
                 cx.notify();

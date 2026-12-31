@@ -4,26 +4,31 @@
 //!
 //! [`layout`] turns the core's document model into styled text with Link
 //! ranges (no gpui), [`page`] draws that, and [`workbench::Workbench`] is the
-//! window, driving the open-Page `Session` the TUI shares.
+//! window, driving the open-Page `Session` the TUI shares. [`app`] is the
+//! application around those windows.
 
 // gpui is written against its prelude: `use gpui_kit::*`.
 #![allow(clippy::wildcard_imports)]
 
+pub mod app;
 pub mod completion;
 pub mod form;
 pub mod layout;
 pub mod overlay;
 pub mod page;
+pub mod recent;
 pub mod screens;
 pub mod workbench;
 
-use gpui_kit::{component::Root, *};
+use std::path::PathBuf;
+
+use gpui_kit::*;
 use wikirs_core::Wiki;
 
 pub use workbench::Workbench;
 
 /// Binds the Workbench's keys (⌘ on macOS, ctrl elsewhere): S saves, E toggles
-/// source, K opens the palette, P quick open, Enter applies a dry run's Plan;
+/// source, K opens the palette, P quick open, comma the settings, Enter applies a dry run's Plan;
 /// Escape closes an overlay.
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
@@ -31,43 +36,48 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("secondary-e", workbench::ToggleSource, None),
         KeyBinding::new("secondary-k", overlay::OpenPalette, None),
         KeyBinding::new("secondary-p", overlay::QuickOpen, None),
+        KeyBinding::new("secondary-,", workbench::OpenSettings, None),
         KeyBinding::new("escape", overlay::CloseOverlay, Some("Workbench")),
         KeyBinding::new("secondary-enter", overlay::ApplyPlan, Some("Workbench")),
     ]);
 }
 
-/// Opens a Workbench window on `wiki` and runs until it's closed, opening
-/// `page` first if given.
+/// `wikirs gui` on one Wiki: its window, opening `page` first if given, until
+/// the last window is closed.
 pub fn run(wiki: Wiki, page: Option<String>) {
-    application().with_assets(assets::Assets).run(move |cx| {
-        gpui_kit::init(cx);
-        bind_keys(cx);
-        let bounds = Bounds::centered(None, size(px(1400.), px(900.)), cx);
-        let opened = cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(TitlebarOptions {
-                    title: Some(format!("wikirs · {}", wiki.root().display()).into()),
-                    ..Default::default()
-                }),
-                ..Default::default()
-            },
-            move |window, cx| {
-                let view = cx.new(|cx| {
-                    let mut workbench = Workbench::new(wiki, true, window, cx);
-                    if let Some(page) = &page {
-                        workbench.open(page, window, cx);
-                    }
-                    workbench
-                });
-                cx.new(|cx| Root::new(view, window, cx))
-            },
-        );
-        if let Err(err) = opened {
-            eprintln!("error: could not open a window: {err}");
+    start(false, false, move |cx| {
+        if let Err(err) = app::show_wiki(wiki, page.as_deref(), cx) {
+            eprintln!("error: {err}");
             cx.quit();
         }
+    });
+}
+
+/// The application, on no particular Wiki: the last session's windows, else
+/// `default`, else the welcome window. With `stay_open` it outlives its
+/// windows, as Mac apps do.
+pub fn run_app(default: Option<PathBuf>, stay_open: bool) {
+    start(true, stay_open, move |cx| {
+        app::launch(default.as_deref(), cx);
+    });
+}
+
+fn start(session: bool, stay_open: bool, first: impl FnOnce(&mut App) + 'static) {
+    let application = application().with_assets(assets::Assets);
+    application.on_reopen(app::reopen);
+    application.run(move |cx| {
+        gpui_kit::init(cx);
+        app::init(
+            app::Options {
+                open: Box::new(|root| Wiki::open(root)),
+                recent_file: wikirs_core::state_base().join("recent.json"),
+                session,
+                stay_open,
+                watch: true,
+            },
+            cx,
+        );
+        first(cx);
         cx.activate(true);
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
     });
 }

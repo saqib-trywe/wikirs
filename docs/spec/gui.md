@@ -64,6 +64,16 @@ This is the banner from the prototype (Reload / Keep mine / Compare). In the rea
 - Clicking a task's checkbox ticks it (`Session::toggle_task`): a Page with no unsaved edits saves at once, with `base_version`; otherwise the tick joins the edits.
 - Watch events are taken in every 250 ms on the UI thread.
 
+## Application
+
+The windows around the Workbench (`app.rs`). Which Wikis open at launch is in [wiki-selection.md](wiki-selection.md#gui).
+
+- **`wikirs.app`** (macOS) is the ordinary binary in a bundle, made by `scripts/install.sh --app`. Started from `Contents/MacOS` with no arguments, the binary runs the GUI.
+- **Staying open**: the Mac app keeps running with no windows, and its Dock icon brings up the welcome window. Elsewhere, and for `wikirs gui`, closing the last window quits.
+- **Menus**: wikirs, File, Edit, View and Window. ⌘O opens a folder, ⇧⌘N makes a Wiki, ⌘W closes the window, ⌘, shows Settings, ⌘Q quits.
+- **Unsaved edits**: closing a window or quitting asks Save / Don't Save / Cancel. A refused save (changed on disk) keeps the window open. Quit from the Dock icon and logging out can't ask, because gpui has no hook to stop them.
+- **Icon**: drawn by `assets/macos/icon.swift`.
+
 ## Rendering work the build needs
 
 The prototype found gaps in gpui-kit 0.6.6's `TextView`, and [ADR 0007](../adr/0007-one-markdown-parse-shared-document-model.md) replaces it for Page rendering:

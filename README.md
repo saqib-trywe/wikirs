@@ -30,8 +30,9 @@ scripts/install.sh
 
 This builds a release binary and installs it as `~/.local/bin/wikirs`. It also creates the config folder `~/.config/wikirs/` (or `$XDG_CONFIG_HOME/wikirs`) with a commented starter `config.toml`, which a later run never overwrites. Options:
 - `--bin-dir DIR` installs the binary somewhere else.
+- `--app` (macOS) also installs `wikirs.app` in `/Applications`, so the GUI opens from Finder, Spotlight or the Dock. `--app-dir DIR` puts it somewhere else, such as `~/Applications`. The app is signed only for the Mac that built it.
 - `--headless` builds a CLI-only binary: no MCP, HTTP, TUI, GUI or tokio.
-- `--uninstall` removes the binary and leaves the config.
+- `--uninstall` removes the binary and leaves the config. Add `--app` to remove `wikirs.app` too.
 
 To build by hand instead, run `cargo build --release`. The binary is `target/release/wikirs`.
 
@@ -58,7 +59,7 @@ wikirs tui
 | | Run | Notes |
 |---|---|---|
 | **CLI** | `wikirs <operation> …` | Subcommands are kebab-case (`move-page`). |
-| **GUI** | `wikirs gui [page]` | Pages and Tags trees, the rendered Page with clickable Links (a Broken Link offers to create its Page), and Backlinks/Links/Outline/Tags. ⌘E shows source and preview side by side, ⌘S saves, ⌘K is the palette (dry runs show the Plan before Apply), ⌘P quick open; right-click a Page or Tag for move, rename and delete. See [gui.md](docs/spec/gui.md). |
+| **GUI** | `wikirs gui [page]`, or `wikirs.app` | Pages and Tags trees, the rendered Page with clickable Links (a Broken Link offers to create its Page), and Backlinks/Links/Outline/Tags. ⌘E shows source and preview side by side, ⌘S saves, ⌘K is the palette (dry runs show the Plan before Apply), ⌘P quick open; right-click a Page or Tag for move, rename and delete. See [gui.md](docs/spec/gui.md). |
 | **TUI** | `wikirs tui [page]` | Pages tree, rendered Page with numbered Links (type the number to follow one), Backlinks/Outline/Tags. `e` edits, `E` opens `$EDITOR`, `:` runs an Operation, ctrl-k is the palette. See [tui.md](docs/spec/tui.md). |
 | **MCP** | `wikirs mcp --wiki <path or name>` | stdio, for AI agents. Every Operation is a tool, Pages are resources, and changes arrive as notifications. Add `--read-only` to expose queries only. |
 | **HTTP** | `wikirs serve` | `POST /ops/<operation>` with a JSON Input, `GET /ops` for the catalogue, `GET /ops/watch` for change events (SSE), and MCP over HTTP at `/mcp`. Listens on localhost:4747 by default. See [http-security.md](docs/spec/http-security.md) for tokens and remote access. |
